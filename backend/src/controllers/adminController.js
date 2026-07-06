@@ -1,7 +1,7 @@
-const Order = require('../models/Order');
-const OrderItem = require('../models/OrderItem');
-const User = require('../models/User');
-const asyncHandler = require('../middleware/asyncHandler');
+import Order from '../models/Order.js';
+import OrderItem from '../models/OrderItem.js';
+import User from '../models/User.js';
+import asyncHandler from '../middleware/asyncHandler.js';
 
 // @desc    Get admin dashboard stats
 // @route   GET /api/admin/stats
@@ -119,7 +119,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
   res.json({ success: true, data: users });
 });
 
-module.exports = {
+export {
   getStats,
   getAllOrders,
   getOrderDetails,

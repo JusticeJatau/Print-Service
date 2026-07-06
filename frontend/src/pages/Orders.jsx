@@ -10,6 +10,10 @@ function Orders() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
+
+  // Do a way to track user order that is go to /order then input
+  // Print ID and then see the status of your order
+  // or input email to see all orders
   
   useEffect(() => {
     // Simulate API call to fetch orders
@@ -42,7 +46,7 @@ function Orders() {
   }
   
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-gray-50 py-8 px-5">
       <div className="container-custom">
         {/* Header */}
         <div className="mb-8">

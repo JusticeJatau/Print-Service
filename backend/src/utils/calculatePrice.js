@@ -71,4 +71,4 @@ const getPriceBreakdown = (pages, copies, printType, isDoubleSided, pricingSetti
   };
 };
 
-module.exports = { calculatePrintPrice, getPriceBreakdown };
+export { calculatePrintPrice, getPriceBreakdown };

@@ -5,4 +5,4 @@ const generateOrderId = () => {
   return `${prefix}-${timestamp}-${random}`;
 };
 
-module.exports = generateOrderId;
+export default generateOrderId;

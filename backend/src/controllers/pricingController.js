@@ -1,6 +1,6 @@
-const Pricing = require('../models/Pricing');
-const asyncHandler = require('../middleware/asyncHandler');
-const { calculatePrintPrice, getPriceBreakdown } = require('../utils/calculatePrice');
+import Pricing from '../models/Pricing.js';
+import asyncHandler from '../middleware/asyncHandler.js';
+import { calculatePrintPrice, getPriceBreakdown } from '../utils/calculatePrice.js';
 
 // @desc    Get current pricing
 // @route   GET /api/pricing
@@ -47,6 +47,7 @@ const updatePricing = asyncHandler(async (req, res) => {
   const { blackAndWhite, color, discounts } = req.body;
   
   let pricing = await Pricing.findOne();
+  console.log("Pricing: ", req.body)
   
   if (!pricing) {
     pricing = new Pricing({});
@@ -64,10 +65,10 @@ const updatePricing = asyncHandler(async (req, res) => {
     pricing.discounts = { ...pricing.discounts, ...discounts };
   }
   
-  pricing.updatedBy = req.user.name;
+  // pricing.updatedBy = req.user.name;
   await pricing.save();
   
   res.json({ success: true, data: pricing });
 });
 
-module.exports = { getPricing, calculatePrice, updatePricing };
+export { getPricing, calculatePrice, updatePricing };

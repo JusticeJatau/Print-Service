@@ -35,7 +35,6 @@ api.interceptors.response.use(
       // Unauthorized - clear token and redirect to login
       localStorage.removeItem('auth_token')
       localStorage.removeItem('auth_user')
-      window.location.href = '/admin'
     }
     return Promise.reject(error)
   }

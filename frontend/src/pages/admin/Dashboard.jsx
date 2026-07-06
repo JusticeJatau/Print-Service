@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import AdminSidebar from '../../components/admin/AdminSidebar'
 import { mockOrders } from '../../mock/orders'
+import api from "../../services/api.js"
 
 function Dashboard() {
   const [stats, setStats] = useState({
@@ -10,22 +11,37 @@ function Dashboard() {
     readyOrders: 0,
     totalRevenue: 0
   })
-  
+  const [orders, setOrders] = useState([])
+
+  const fetchStats = async()=>{
+    const req = await api.get('/admin/stats')
+    setStats(req.data.data)
+    console.log(req.data.data)
+  }
+
+  const fetchOrders = async()=>{
+    const req = await api.get('/admin/orders')
+    setOrders(req.data.data.orders)
+    console.log(req.data.data)
+  }
+
   useEffect(() => {
+    fetchStats()
+    fetchOrders()
     // Calculate stats from mock orders
-    const total = mockOrders.length
-    const pending = mockOrders.filter(o => o.status === 'pending').length
-    const printing = mockOrders.filter(o => o.status === 'printing').length
-    const ready = mockOrders.filter(o => o.status === 'ready').length
-    const revenue = mockOrders.reduce((sum, o) => sum + o.total, 0)
+    // const total = mockOrders.length
+    // const pending = mockOrders.filter(o => o.status === 'pending').length
+    // const printing = mockOrders.filter(o => o.status === 'printing').length
+    // const ready = mockOrders.filter(o => o.status === 'ready').length
+    // const revenue = mockOrders.reduce((sum, o) => sum + o.total, 0)
     
-    setStats({
-      totalOrders: total,
-      pendingOrders: pending,
-      printingOrders: printing,
-      readyOrders: ready,
-      totalRevenue: revenue
-    })
+    // setStats({
+    //   totalOrders: total,
+    //   pendingOrders: pending,
+    //   printingOrders: printing,
+    //   readyOrders: ready,
+    //   totalRevenue: revenue
+    // })
   }, [])
   
   const statCards = [
@@ -125,14 +141,14 @@ function Dashboard() {
           <div className="bg-white rounded-lg shadow-sm p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Orders</h2>
             <div className="space-y-3">
-              {mockOrders.slice(0, 5).map((order) => (
-                <div key={order.id} className="flex justify-between items-center py-2 border-b">
+              {orders.slice(0, 5).map((order) => (
+                <div key={order._id} className="flex justify-between items-center py-2 border-b">
                   <div>
-                    <p className="font-mono text-sm font-medium">{order.id}</p>
+                    <p className="font-mono text-sm font-medium">{order.orderId}</p>
                     <p className="text-xs text-gray-500">{order.items.length} items</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium">₦{order.total}</p>
+                    <p className="font-medium">₦{order.totalAmount}</p>
                     <span className={`text-xs px-2 py-1 rounded-full ${
                       order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                       order.status === 'printing' ? 'bg-blue-100 text-blue-800' :

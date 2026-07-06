@@ -14,12 +14,12 @@ function Modal({ isOpen, onClose, title, children, size = "md" }) {
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-opacity-50 transition-opacity"
         onClick={onClose}
       />
       
       {/* Modal */}
-      <div className="flex min-h-full items-center justify-center p-4">
+      <div className="flex min-h-full bg-[#00000091] items-center justify-center p-4">
         <div className={`${sizes[size]} w-full bg-white rounded-lg shadow-xl transform transition-all`}>
           {/* Header */}
           <div className="flex justify-between items-center p-4 border-b">

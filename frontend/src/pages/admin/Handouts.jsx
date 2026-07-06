@@ -3,54 +3,80 @@ import AdminSidebar from '../../components/admin/AdminSidebar'
 import HandoutUploader from '../../components/admin/HandoutUploader'
 import { formatCurrency, formatDate } from '../../lib/utils'
 import toast from 'react-hot-toast'
+import api from '../../services/api'
 
 function AdminHandouts() {
   const [handouts, setHandouts] = useState([])
   const [showUploader, setShowUploader] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   
   useEffect(() => {
     // Load handouts from localStorage
     const storedHandouts = localStorage.getItem('admin_handouts')
+
+    //If handout already stored in localstorage then don't again but need a logic to compared if new handout has been added to db to update
     if (storedHandouts) {
       setHandouts(JSON.parse(storedHandouts))
     } else {
       // Load default handouts
-      const defaultHandouts = [
-        {
-          id: "H001",
-          title: "Introduction to Computer Science",
-          course: "CS 101",
-          pageCount: 45,
-          price: 225,
-          description: "Complete lecture notes for CS 101 - Programming Fundamentals",
-          dateAdded: new Date().toISOString()
-        },
-        {
-          id: "H002",
-          title: "Advanced Mathematics",
-          course: "MATH 201",
-          pageCount: 78,
-          price: 390,
-          description: "Calculus and Linear Algebra notes",
-          dateAdded: new Date().toISOString()
-        }
-      ]
-      setHandouts(defaultHandouts)
-      localStorage.setItem('admin_handouts', JSON.stringify(defaultHandouts))
+      // const defaultHandouts = [
+      //   {
+      //     id: "H001",
+      //     title: "Introduction to Computer Science",
+      //     course: "CS 101",
+      //     pageCount: 45,
+      //     price: 225,
+      //     description: "Complete lecture notes for CS 101 - Programming Fundamentals",
+      //     dateAdded: new Date().toISOString()
+      //   },
+      //   {
+      //     id: "H002",
+      //     title: "Advanced Mathematics",
+      //     course: "MATH 201",
+      //     pageCount: 78,
+      //     price: 390,
+      //     description: "Calculus and Linear Algebra notes",
+      //     dateAdded: new Date().toISOString()
+      //   }
+      // ]
+
+      fetchHandouts();
     }
   }, [])
-  
-  const handleUpload = (newHandout) => {
-    const updatedHandouts = [newHandout, ...handouts]
-    setHandouts(updatedHandouts)
-    localStorage.setItem('admin_handouts', JSON.stringify(updatedHandouts))
-    setShowUploader(false)
-    toast.success('Handout uploaded successfully!')
+
+  const fetchHandouts = async()=>{
+      const req = await api.get("/handouts")
+      setHandouts(req.data.data)
+      localStorage.setItem('admin_handouts', JSON.stringify(req.data.data))
   }
   
-  const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this handout?')) {
-      const updatedHandouts = handouts.filter(h => h.id !== id)
+  const handleUpload = async(newHandout) => {
+    setIsLoading(true)
+    try{
+      const req = await api.post("/handouts", newHandout)
+      // console.log(req.data.data)
+      
+      const updatedHandouts = [req.data.data, ...handouts]
+      setHandouts(updatedHandouts)
+      localStorage.setItem('admin_handouts', JSON.stringify(updatedHandouts))
+      setShowUploader(false)
+      toast.success('Handout uploaded successfully!')
+    }catch(err){
+      console.log(err)
+    }finally{
+      setIsLoading(false)
+    }
+
+  }
+  
+  const handleDelete = async(id) => {
+    if (window.confirm(`Are you sure you want to delete this handout? ${id}`)) {
+      try{
+        api.delete(`/handouts/${id}`)
+      }catch(err){
+        console.log(err)
+      }
+      const updatedHandouts = handouts.filter(h => h._id !== id)
       setHandouts(updatedHandouts)
       localStorage.setItem('admin_handouts', JSON.stringify(updatedHandouts))
       toast.success('Handout deleted')
@@ -142,7 +168,7 @@ function AdminHandouts() {
                         </div>
                       </div>
                       <button
-                        onClick={() => handleDelete(handout.id)}
+                        onClick={() => handleDelete(handout._id)}
                         className="text-red-600 hover:text-red-700 ml-4"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

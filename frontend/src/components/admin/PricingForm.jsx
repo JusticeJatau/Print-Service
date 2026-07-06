@@ -1,23 +1,45 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 
-function PricingForm({ currentPricing, onSave }) {
+function PricingForm({ currentPricing, onSave, isLoading }) {
   const [pricing, setPricing] = useState({
-    blackAndWhite: currentPricing?.blackAndWhite || 5,
-    color: currentPricing?.color || 20,
-    bulkThreshold: currentPricing?.bulkThreshold || 50,
-    bulkDiscount: currentPricing?.bulkDiscount || 15,
-    studentDiscount: currentPricing?.studentDiscount || 5
+    blackAndWhite: currentPricing?.blackAndWhite.perPage,
+    color: currentPricing?.color.perPage,
+    threshold: currentPricing?.discounts.bulkOrder.threshold,
+    discount: currentPricing?.discounts.bulkOrder.discount,
+    studentDiscount: currentPricing?.discounts.studentDiscount
   })
+
+  console.log(currentPricing)
   
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setPricing(prev => ({ ...prev, [name]: parseInt(value) || 0 }))
+    setPricing(prev =>({
+      ...prev,
+      [e.target.name]: e.target.value
+    }))
   }
   
   const handleSubmit = (e) => {
     e.preventDefault()
-    onSave(pricing)
+    const price = {
+      blackAndWhite: {
+        perPage: pricing.blackAndWhite
+      },
+      color: {
+        perPage: pricing.color
+      },
+      discounts:{
+        bulkOrder:{
+          threshold: pricing.threshold,
+          discount: pricing.discount
+        },
+        studentDiscount: pricing.studentDiscount
+      }
+    }
+
+    console.log(price)
+
+    onSave(price)
     toast.success('Pricing settings saved!')
   }
   
@@ -40,7 +62,7 @@ function PricingForm({ currentPricing, onSave }) {
               className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Current: ₦{currentPricing?.blackAndWhite || 5}/page</p>
+          <p className="text-xs text-gray-500 mt-1">Current: ₦{currentPricing?.blackAndWhite.perPage || 50}/page</p>
         </div>
         
         {/* Color Price */}
@@ -59,7 +81,7 @@ function PricingForm({ currentPricing, onSave }) {
               className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Current: ₦{currentPricing?.color || 20}/page</p>
+          <p className="text-xs text-gray-500 mt-1">Current: ₦{currentPricing?.color.perPage || 100}/page</p>
         </div>
         
         {/* Bulk Order Threshold */}
@@ -69,14 +91,14 @@ function PricingForm({ currentPricing, onSave }) {
           </label>
           <input
             type="number"
-            name="bulkThreshold"
-            value={pricing.bulkThreshold}
+            name="threshold"
+            value={pricing.threshold}
             onChange={handleChange}
             min="1"
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <p className="text-xs text-gray-500 mt-1">
-            Orders with {pricing.bulkThreshold}+ pages get bulk discount
+            Orders with {currentPricing?.discounts.bulkOrder.threshold}+ pages get bulk discount
           </p>
         </div>
         
@@ -88,8 +110,8 @@ function PricingForm({ currentPricing, onSave }) {
           <div className="relative">
             <input
               type="number"
-              name="bulkDiscount"
-              value={pricing.bulkDiscount}
+              name="discount"
+              value={pricing.discount}
               onChange={handleChange}
               min="0"
               max="100"
@@ -125,15 +147,16 @@ function PricingForm({ currentPricing, onSave }) {
         <div className="text-sm space-y-1">
           <p>• 10 pages B&W: ₦{pricing.blackAndWhite * 10}</p>
           <p>• 10 pages Color: ₦{pricing.color * 10}</p>
-          <p>• {pricing.bulkThreshold} pages B&W (bulk): ₦{Math.round(pricing.blackAndWhite * pricing.bulkThreshold * (1 - pricing.bulkDiscount / 100))}</p>
+          <p>• {pricing.threshold} pages B&W (bulk): ₦{Math.round(pricing.blackAndWhite * pricing.threshold * (1 - pricing.discount / 100))}</p>
         </div>
       </div>
       
       <button
         type="submit"
-        className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
+        className={`w-full ${isLoading? "bg-blue-500":"bg-blue-600"} text-white py-2 rounded-lg hover:${isLoading? "":"bg-blue-700"} transition-colors`}
+        disabled={isLoading? true:false}
       >
-        Save Pricing Settings
+        {isLoading? "Saving...":"Save Pricing Settings"}
       </button>
     </form>
   )

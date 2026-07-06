@@ -1,12 +1,13 @@
-const Handout = require('../models/Handout');
-const { uploadFile, deleteFile } = require('../services/backblazeService');
-const asyncHandler = require('../middleware/asyncHandler');
+import Handout from '../models/Handout.js';
+// import { uploadFile, deleteFile } from '../services/backblazeService.js';
+import  asyncHandler from '../middleware/asyncHandler.js';
 
 // @desc    Get all handouts
 // @route   GET /api/handouts
 // @access  Public
 const getHandouts = asyncHandler(async (req, res) => {
   const { course, search } = req.query;
+  console.log(req.body)
   
   let query = { isActive: true };
   
@@ -44,19 +45,19 @@ const getHandout = asyncHandler(async (req, res) => {
 // @route   POST /api/handouts
 // @access  Private/Admin
 const createHandout = asyncHandler(async (req, res) => {
-  const { title, course, description, pageCount, price } = req.body;
+  const { title, course, description, pageCount, price, fileUrl, id, fileName } = req.body;
   
-  if (!req.file) {
-    res.status(400);
-    throw new Error('No file uploaded');
-  }
+  // if (!req.file) {
+  //   res.status(400);
+  //   throw new Error('No file uploaded');
+  // }
   
   // Upload to Backblaze
-  const uploadResult = await uploadFile(
-    req.file.buffer,
-    req.file.originalname,
-    'handouts'
-  );
+  // const uploadResult = await uploadFile(
+  //   req.file.buffer,
+  //   req.file.originalname,
+  //   'handouts'
+  // );
   
   const handout = await Handout.create({
     title,
@@ -64,9 +65,9 @@ const createHandout = asyncHandler(async (req, res) => {
     description,
     pageCount,
     price,
-    fileUrl: uploadResult.fileUrl,
-    fileId: uploadResult.fileId,
-    fileName: uploadResult.fileName,
+    fileUrl: fileUrl? fileUrl:"uploadResult.fileUrl",
+    fileId: id? id:"uploadResult.fileId",
+    fileName: fileName? fileName:"uploadResult.fileName",
   });
   
   res.status(201).json({ success: true, data: handout });
@@ -108,14 +109,14 @@ const deleteHandout = asyncHandler(async (req, res) => {
   }
   
   // Delete from Backblaze
-  await deleteFile(handout.fileId, handout.fileName);
+  // await deleteFile(handout.fileId, handout.fileName);
   
   await handout.deleteOne();
   
   res.json({ success: true, message: 'Handout deleted' });
 });
 
-module.exports = {
+export {
   getHandouts,
   getHandout,
   createHandout,

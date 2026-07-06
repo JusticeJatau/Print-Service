@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import api from '../services/api'
 
 const AuthContext = createContext()
 
@@ -22,34 +23,26 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     setLoading(true)
-    
-    // Mock login - in real app, this would call an API
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        // Demo credentials: admin@campusprint.com / admin123
-        if (email === 'admin@campusprint.com' && password === 'admin123') {
-          const userData = {
-            id: 'admin_001',
-            name: 'Admin User',
-            email: email,
-            role: 'admin'
-          }
-          const token = 'mock_jwt_token_' + Date.now()
-          
-          setUser(userData)
-          setIsAuthenticated(true)
-          localStorage.setItem('auth_user', JSON.stringify(userData))
-          localStorage.setItem('auth_token', token)
-          
-          toast.success('Login successful!')
-          resolve(userData)
-        } else {
-          toast.error('Invalid credentials')
-          reject(new Error('Invalid credentials'))
-        }
-        setLoading(false)
-      }, 1000)
-    })
+    try{
+      const req = await api.post('/auth/login', {email, password})
+      if(req.status === 401){
+        toast.error('Invalid credentials')
+        reject(new Error('Invalid credentials'))
+        throw new Error('Invalid credentials')
+      }else{
+        // console.log(req)
+        const user = req.data.data
+        setUser(user)
+        setIsAuthenticated(true)
+        localStorage.setItem('auth_user', JSON.stringify(user))
+        localStorage.setItem('auth_token', user.token)
+        toast.success('Login successful!')
+        resolve(user)
+      }
+    }catch(error){
+      console.error('Login failed', error)
+    }
+    setLoading(false)
   }
 
   const logout = () => {

@@ -1,6 +1,7 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
-const asyncHandler = require('../middleware/asyncHandler');
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
+import bcrypt from 'bcryptjs';
+import asyncHandler from '../middleware/asyncHandler.js';
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -14,12 +15,18 @@ const generateToken = (id) => {
 // @access  Public
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  console.log("Credentials: ", req.body)
 
   const user = await User.findOne({ email });
   
   if (!user || !(await user.comparePassword(password))) {
-    res.status(401);
-    throw new Error('Invalid email or password');
+    return res.status(401).json({
+      status: 401,
+      success: false,
+      message: 'Invalid email or password',
+    });
+    // res.status(401);
+    // throw new Error('Invalid email or password');
   }
 
   // Update last login
@@ -50,10 +57,12 @@ const register = asyncHandler(async (req, res) => {
     throw new Error('User already exists');
   }
 
+  const hashedpassword = await bcrypt.hash(password, 10);
+
   const user = await User.create({
     name,
     email,
-    password,
+    password: hashedpassword,
     phone,
     role: 'student',
   });
@@ -78,4 +87,4 @@ const getMe = asyncHandler(async (req, res) => {
   res.json({ success: true, data: user });
 });
 
-module.exports = { login, register, getMe };
+export { login, register, getMe };

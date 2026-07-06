@@ -1,4 +1,4 @@
-const multer = require('multer');
+import multer from 'multer';
 
 // Use memory storage (no local files)
 const storage = multer.memoryStorage();
@@ -23,4 +23,4 @@ const upload = multer({
   fileFilter: fileFilter,
 });
 
-module.exports = upload;
+export default upload;

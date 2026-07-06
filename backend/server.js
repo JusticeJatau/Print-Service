@@ -1,33 +1,38 @@
-const express = require('express');
-const dotenv = require('dotenv');
-const connectDB = require('./src/config/database');
-const { initializeBackblaze } = require('./src/config/backblaze');
-const { scheduleCleanupJobs } = require('./src/jobs/cleanupJobs');
-const { scheduleNotificationJobs } = require('./src/jobs/notificationJobs');
+import dotenv from 'dotenv'
+import express from 'express'
+import path from 'path'
+import cors from 'cors'
+import connectDB from './src/config/database.js'
 
-dotenv.config();
+import handoutRoutes from './src/routes/handoutRoutes.js'
+import pricingRoutes from './src/routes/pricingRoutes.js'
+import orderRoutes from './src/routes/orderRoutes.js'
+import adminRoutes from './src/routes/adminRoutes.js'
+import authRoutes from './src/routes/authRoutes.js'
 
-// Connect to MongoDB
-connectDB();
+import { swaggerDocs } from './src/config/swagger.js'
 
-// Initialize Backblaze
-initializeBackblaze().catch(console.error);
+dotenv.config()
+connectDB()
 
-// Schedule background jobs
-scheduleCleanupJobs();
-scheduleNotificationJobs();
+const app = express()
+app.use(express.json())
+app.use(cors())
+const router = express.Router()
 
-const app = require('./src/app');
+//gives acces to video in the upload folder
+app.use("/uploads", express.static("uploads"));
+// app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-const PORT = process.env.PORT || 5000;
+app.use('/api/handouts', handoutRoutes)
+app.use('/api/pricing', pricingRoutes);
+app.use('/api/orders', orderRoutes)
+app.use('/api/admin', adminRoutes)
+app.use('/api/auth', authRoutes);
 
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📦 Environment: ${process.env.NODE_ENV}`);
-  console.log(`📝 API Docs: http://localhost:${PORT}/api-docs`);
-});
+swaggerDocs(app);
 
-process.on('unhandledRejection', (err) => {
-  console.log('❌ ERROR:', err.message);
-  server.close(() => process.exit(1));
-});
+const port = process.env.PORT || 5000
+app.listen(port, () => {
+  console.log(`Print-service backend listening on port ${port}`)
+})

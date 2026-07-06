@@ -3,26 +3,45 @@ import AdminSidebar from '../../components/admin/AdminSidebar'
 import OrdersTable from '../../components/admin/OrdersTable'
 import { mockOrders } from '../../mock/orders'
 import toast from 'react-hot-toast'
+import api from "../../services/api.js"
 
 function AdminOrders() {
   const [orders, setOrders] = useState([])
   const [filter, setFilter] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
+
+  const fetchOrders = async()=>{
+    const req = await api.get("/orders")
+    console.log(req.data)
+    if(req){
+      setOrders(req.data.ordersWithItems)
+    }
+  }
   
   useEffect(() => {
     // Load orders (combine mock orders with any from localStorage)
     const storedOrders = localStorage.getItem('admin_orders')
-    if (storedOrders) {
-      setOrders(JSON.parse(storedOrders))
-    } else {
-      setOrders(mockOrders)
-      localStorage.setItem('admin_orders', JSON.stringify(mockOrders))
-    }
+    // if (storedOrders) {
+    //   setOrders(JSON.parse(storedOrders))
+    // } else {
+    //   setOrders(mockOrders)
+    //   localStorage.setItem('admin_orders', JSON.stringify(mockOrders))
+    // }
+
+
+    // if(storedOrders){
+    //   setOrders(JSON.parse(storedOrders))
+    // }else {
+    //   fetchOrders()
+    // }
+    fetchOrders()
   }, [])
   
-  const handleUpdateStatus = (orderId, newStatus) => {
+  const handleUpdateStatus = async(_id, orderId, newStatus) => {
+    const req = await api.put(`/orders/${_id}/status`, {status: newStatus})
+    
     const updatedOrders = orders.map(order => 
-      order.id === orderId ? { ...order, status: newStatus } : order
+      order.orderId === orderId ? { ...order, status: newStatus } : order
     )
     setOrders(updatedOrders)
     localStorage.setItem('admin_orders', JSON.stringify(updatedOrders))
@@ -31,7 +50,7 @@ function AdminOrders() {
   
   const filteredOrders = orders.filter(order => {
     const matchesFilter = filter === 'all' || order.status === filter
-    const matchesSearch = order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = order.orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           (order.customerInfo?.name || '').toLowerCase().includes(searchTerm.toLowerCase())
     return matchesFilter && matchesSearch
   })

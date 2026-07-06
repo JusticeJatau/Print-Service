@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const PricingSchema = new mongoose.Schema({
   blackAndWhite: {
@@ -24,4 +24,5 @@ const PricingSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-module.exports = mongoose.model('Pricing', PricingSchema);
+const Pricing = mongoose.model('Pricing', PricingSchema);
+export default Pricing;

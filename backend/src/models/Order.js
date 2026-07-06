@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
 const OrderSchema = new mongoose.Schema({
   orderId: {
@@ -37,4 +37,5 @@ const OrderSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-module.exports = mongoose.model('Order', OrderSchema);
+const Order = mongoose.model('Order', OrderSchema);
+export default Order;

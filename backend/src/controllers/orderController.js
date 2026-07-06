@@ -1,14 +1,15 @@
-const Order = require('../models/Order');
-const OrderItem = require('../models/OrderItem');
-const Transaction = require('../models/Transaction');
-const generateOrderId = require('../utils/generateOrderId');
-const asyncHandler = require('../middleware/asyncHandler');
+import Order from '../models/Order.js';
+import OrderItem from '../models/OrderItem.js';
+// import Transaction from '../models/Transaction.js';
+import generateOrderId from '../utils/generateOrderId.js';
+import asyncHandler from '../middleware/asyncHandler.js';
 
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Public
 const createOrder = asyncHandler(async (req, res) => {
   const { customerInfo, items, totalAmount, paymentReference } = req.body;
+  console.log(req.body)
   
   const orderId = generateOrderId();
   
@@ -26,8 +27,8 @@ const createOrder = asyncHandler(async (req, res) => {
     await OrderItem.create({
       orderId: order._id,
       fileName: item.fileName,
-      fileUrl: item.fileUrl,
-      fileId: item.fileId,
+      fileUrl: "item.fileUrl",
+      fileId: item.id,
       pages: item.pages,
       copies: item.copies,
       printType: item.printType,
@@ -68,6 +69,34 @@ const getOrder = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc    Get all orders
+// @route   GET /api/orders
+// @access  Public
+const getOrders = asyncHandler(async (req, res) => {
+  const orders = await Order.find();
+  
+  if (!orders) {
+    res.status(404);
+    throw new Error('Order not found');
+  }
+
+  const ordersWithItems = await Promise.all(
+    orders.map(async(order)=>{
+      const items = await OrderItem.find({orderId: order._id});
+
+      return {
+        ...order.toObject(),
+        items,
+      };
+    })
+  );
+  
+  res.json({
+    success: true,
+    ordersWithItems
+  });
+});
+
 // @desc    Get orders by phone number
 // @route   GET /api/orders/my-orders
 // @access  Public
@@ -92,7 +121,7 @@ const getMyOrders = asyncHandler(async (req, res) => {
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const { status } = req.body;
   
-  const order = await Order.findOne({ orderId: req.params.id });
+  const order = await Order.findOne({ _id: req.params.id });
   
   if (!order) {
     res.status(404);
@@ -105,4 +134,4 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, data: order });
 });
 
-module.exports = { createOrder, getOrder, getMyOrders, updateOrderStatus };
+export { createOrder, getOrder, getOrders, getMyOrders, updateOrderStatus };

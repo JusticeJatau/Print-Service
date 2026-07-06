@@ -47,12 +47,12 @@ function OrdersTable({ orders, onUpdateStatus }) {
           </thead>
           <tbody className="divide-y divide-gray-200">
             {orders.map((order) => (
-              <tr key={order.id} className="hover:bg-gray-50">
+              <tr key={order.orderId} className="hover:bg-gray-50">
                 <td className="px-6 py-4 font-mono text-sm font-medium text-gray-900">
-                  {order.id}
+                  {order.orderId}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-500">
-                  {formatDate(order.date)}
+                  {formatDate(order.updatedAt)}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-900">
                   {order.customerInfo?.name || 'Guest User'}
@@ -61,12 +61,12 @@ function OrdersTable({ orders, onUpdateStatus }) {
                   {order.items.length} items
                 </td>
                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                  {formatCurrency(order.total)}
+                  {formatCurrency(order.totalAmount)}
                 </td>
                 <td className="px-6 py-4">
                   <select
                     value={order.status}
-                    onChange={(e) => onUpdateStatus(order.id, e.target.value)}
+                    onChange={(e) => onUpdateStatus(order._id, order.orderId, e.target.value)}
                     className={`px-2 py-1 text-xs rounded-full border-0 focus:ring-2 ${getStatusColor(order.status)}`}
                   >
                     {statusOptions.map((status) => (
@@ -114,7 +114,7 @@ function OrdersTable({ orders, onUpdateStatus }) {
               </div>
               <div>
                 <p className="text-gray-500">Date</p>
-                <p className="font-medium">{formatDate(selectedOrder.date)}</p>
+                <p className="font-medium">{formatDate(selectedOrder.date || selectedOrder.updatedAt)}</p>
               </div>
             </div>
             
@@ -122,7 +122,7 @@ function OrdersTable({ orders, onUpdateStatus }) {
               <h4 className="font-semibold text-gray-900 mb-2">Items</h4>
               <div className="space-y-2">
                 {selectedOrder.items.map((item, idx) => (
-                  <div key={idx} className="border-b pb-2">
+                  <div key={idx} className="border-b border-[#0005] pb-2">
                     <p className="font-medium">{item.fileName}</p>
                     <p className="text-sm text-gray-500">
                       {item.pages} pages • {item.copies} copies • 
@@ -136,7 +136,7 @@ function OrdersTable({ orders, onUpdateStatus }) {
             <div className="border-t pt-3">
               <div className="flex justify-between font-bold">
                 <span>Total</span>
-                <span className="text-blue-600">{formatCurrency(selectedOrder.total)}</span>
+                <span className="text-blue-600">{formatCurrency(selectedOrder.totalAmount)}</span>
               </div>
             </div>
           </div>

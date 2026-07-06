@@ -59,11 +59,14 @@ function OrderCard({ order }) {
           <div>
             <h4 className="font-semibold text-gray-900 mb-3">Items</h4>
             <div className="space-y-3">
+              {/* {console.log("Orders Item: ", order.items)} */}
               {order.items.map((item, index) => (
                 <div key={index} className="border-b border-gray-100 pb-3">
                   <div className="flex justify-between mb-1">
                     <span className="font-medium text-gray-900">{item.fileName}</span>
-                    <span className="font-medium">{formatCurrency(item.price)}</span>
+                    {/* {console.log("Item: ", item, index)} */}
+                    {/* {console.log("Item price: ", item?.price, index)} */}
+                    <span className="font-medium">{formatCurrency(item.price || item.totalPrice)}</span>
                   </div>
                   <div className="text-sm text-gray-500">
                     {item.pages} pages • {item.copies} copy • {item.printType === 'color' ? 'Color' : 'B&W'}

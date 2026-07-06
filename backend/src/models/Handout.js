@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose'
 
 const HandoutSchema = new mongoose.Schema({
   title: {
@@ -45,4 +45,6 @@ const HandoutSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-module.exports = mongoose.model('Handout', HandoutSchema);
+const Handout = mongoose.model('Handout', HandoutSchema);
+
+export default Handout

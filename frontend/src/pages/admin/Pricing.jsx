@@ -4,24 +4,35 @@ import PricingForm from '../../components/admin/PricingForm'
 import { getCurrentPricing, updatePricingSettings } from '../../lib/pricing'
 import toast from 'react-hot-toast'
 
+import api from '../../services/api'
+
 function AdminPricing() {
   const [currentPricing, setCurrentPricing] = useState(null)
-  
-  useEffect(() => {
-    // Load current pricing
-    const pricing = getCurrentPricing()
-    setCurrentPricing(pricing)
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(()=>{
+    fetchPricing()
   }, [])
+
+  const fetchPricing = async()=>{
+    const req = await api.get("/pricing")
+    setCurrentPricing(req.data.data)
+  }
   
-  const handleSavePricing = (newPricing) => {
+  const handleSavePricing = async(newPricing) => {
+    setIsLoading(true)
     // Save to localStorage for persistence
     localStorage.setItem('pricing_settings', JSON.stringify(newPricing))
     
     // Update the pricing in the lib (in a real app, this would be an API call)
-    updatePricingSettings(newPricing)
+    await updatePricingSettings(newPricing)
+    console.log("New Pricing: ", newPricing)
     
-    setCurrentPricing(newPricing)
+    // setCurrentPricing(newPricing)
     toast.success('Pricing settings updated successfully!')
+     setTimeout(() => {
+       setIsLoading(false)
+    }, 2000);
   }
   
   return (
@@ -62,6 +73,7 @@ function AdminPricing() {
                 <PricingForm 
                   currentPricing={currentPricing}
                   onSave={handleSavePricing}
+                  isLoading={isLoading}
                 />
               )}
             </div>

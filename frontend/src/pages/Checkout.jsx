@@ -7,6 +7,7 @@ import Loader from '../components/ui/Loader'
 import useCartStore from '../store/cartStore'
 import useUserStore from '../store/userStore'
 import { formatCurrency, generateOrderId, isValidEmail, isValidPhone } from '../lib/utils'
+import api from '../services/api'
 
 function Checkout() {
   const navigate = useNavigate()
@@ -29,13 +30,12 @@ function Checkout() {
   }
   
   const handleInputChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    // Clear error for this field
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }))
-    }
-  }
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+    setErrors('');
+  };
   
   const validateForm = () => {
     const newErrors = {}
@@ -67,7 +67,7 @@ function Checkout() {
     setIsProcessing(true)
     
     // Mock payment processing
-    setTimeout(() => {
+    setTimeout(async() => {
       // Generate order
       const orderId = generateOrderId()
       const orderData = {
@@ -95,10 +95,26 @@ function Checkout() {
       // Show success and redirect
       toast.success('Payment successful!')
       setIsProcessing(false)
+
+      // { customerInfo, items, totalAmount, paymentReference }
+      const data = {
+        customerInfo: {
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email
+        },
+        items: items,
+        totalAmount: totalAmount,
+      }
+
+
+      const req = await api.post("/orders", data)
+
       
       // Navigate to success page with order details
       navigate('/success', { state: { orderId, orderData } })
     }, 2000)
+    
   }
   
   const handleMockPaystack = () => {
@@ -121,7 +137,7 @@ function Checkout() {
   }
   
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-gray-50 py-8 px-5">
       <div className="container-custom">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
@@ -134,36 +150,81 @@ function Checkout() {
                   Your Information
                 </h2>
                 
-                <Input
-                  label="Full Name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="John Doe"
-                  required
-                  error={errors.name}
-                />
+                <div className={`mb-4`}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Full Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    placeholder="John Doe"
+                    required
+                    error={errors.name}
+                    className={`
+                      w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2
+                      ${errors.name 
+                        ? 'border-red-500 focus:ring-red-200' 
+                        : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+                      }
+                    `}
+                    
+                  />
+                    {errors.name && (
+                      <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+                    )}
+                </div>
+
+                <div className={`mb-4`}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Phone Number <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="phone"
+                    type='tel'
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    placeholder="08012345678"
+                    required
+                    error={errors.phone}
+                    className={`
+                      w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2
+                      ${errors.phone 
+                        ? 'border-red-500 focus:ring-red-200' 
+                        : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+                      }
+                    `}
+                    
+                  />
+                    {errors.phone && (
+                      <p className="mt-1 text-sm text-red-500">{errors.phone}</p>
+                    )}
+                </div>
                 
-                <Input
-                  label="Phone Number"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  placeholder="08012345678"
-                  required
-                  error={errors.phone}
-                />
-                
-                <Input
-                  label="Email (Optional)"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  placeholder="john@example.com"
-                  error={errors.email}
-                />
+                <div className={`mb-4`}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email (Optional) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="email"
+                    type='email'
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="john@example.com"
+                    error={errors.email}
+                    className={`
+                      w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2
+                      ${errors.email 
+                        ? 'border-red-500 focus:ring-red-200' 
+                        : 'border-gray-300 focus:ring-blue-200 focus:border-blue-500'
+                      }
+                    `}
+                    
+                  />
+                    {errors.email && (
+                      <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+                    )}
+                </div>
                 
                 <div className="mt-6 pt-4 border-t border-gray-200">
                   <h3 className="font-medium text-gray-900 mb-2">Pickup Instructions</h3>

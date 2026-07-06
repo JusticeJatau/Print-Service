@@ -1,4 +1,5 @@
 import { pricingSettings } from '../mock/pricing'
+import api from '../services/api'
 
 // Calculate price for a single print job
 export const calculatePrintPrice = (pages, copies, printType, isDoubleSided = false) => {
@@ -82,11 +83,15 @@ export const getPriceBreakdown = (pages, copies, printType, isDoubleSided = fals
 }
 
 // Update pricing settings (admin only)
-export const updatePricingSettings = (newSettings) => {
-  // This would typically update the backend
-  // For now, we'll just log it
+export const updatePricingSettings = async(newSettings) => {
   console.log('Pricing settings updated:', newSettings)
-  // In a real app, you'd make an API call here
+
+  try{
+    const req = await api.put('/pricing', newSettings)
+    console.log(req.data.data)
+  }catch(err){
+    console.log(err)
+  }
 }
 
 // Get current pricing for display

@@ -144,4 +144,4 @@ router.post('/', upload.single('file'), validateFile, uploadPrintFile);
  */
 router.get('/:id', protect, adminAuth, getFileInfo);
 
-module.exports = router;
+export default router;

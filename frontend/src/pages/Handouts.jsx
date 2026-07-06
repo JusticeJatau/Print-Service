@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { mockHandouts } from '../mock/handouts'
 import { formatCurrency } from '../lib/utils'
 import useCartStore from '../store/cartStore'
+import api from '../services/api'
 
 function Handouts() {
   const [handouts, setHandouts] = useState([])
@@ -13,12 +14,14 @@ function Handouts() {
   const addItem = useCartStore((state) => state.addItem)
   
   useEffect(() => {
-    // Simulate API call
-    setTimeout(() => {
-      setHandouts(mockHandouts)
-      setLoading(false)
-    }, 500)
+    fetchHandouts()
+    setLoading(false)
   }, [])
+
+  const fetchHandouts = async()=>{
+      const req = await api.get("/handouts")
+      setHandouts(req.data.data)
+  }
   
   // Get unique courses for filter
   const courses = [...new Set(handouts.map(h => h.course))]
@@ -61,7 +64,7 @@ function Handouts() {
   }
   
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-gray-50 py-8 px-5">
       <div className="container-custom">
         {/* Header */}
         <div className="mb-8">
