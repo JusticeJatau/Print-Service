@@ -1,73 +1,16 @@
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
+import { FileUp, LoaderCircle } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
-import { isValidFileType, formatFileSize } from '../../lib/utils'
+import toast from 'react-hot-toast'
 
-function FileUpload({ onFileUpload, isUploading }) {
-  const onDrop = useCallback((acceptedFiles, rejectedFiles) => {
-    if (rejectedFiles.length > 0) {
-      const error = rejectedFiles[0].errors[0]
-      alert(`File rejected: ${error.message}`)
-      return
-    }
-    
-    if (acceptedFiles.length > 0) {
-      const file = acceptedFiles[0]
-      if (isValidFileType(file)) {
-        onFileUpload(file)
-      } else {
-        alert('Please upload PDF or Word documents only')
-      }
-    }
+export default function FileUpload({ onFileUpload, isUploading }) {
+  const onDrop = useCallback((accepted, rejected) => {
+    if (rejected.length) return toast.error(rejected[0].errors[0].message)
+    if (accepted.length) onFileUpload(accepted[0])
   }, [onFileUpload])
-  
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'application/pdf': ['.pdf'],
-      'application/msword': ['.doc'],
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx']
-    },
-    maxFiles: 1,
-    multiple: false
-  })
-  
-  return (
-    <div
-      {...getRootProps()}
-      className={`
-        border-2 border-dashed rounded-lg p-8 text-center cursor-pointer
-        transition-all duration-200
-        ${isDragActive 
-          ? 'border-blue-500 bg-blue-50' 
-          : 'border-gray-300 hover:border-blue-400 hover:bg-gray-50'
-        }
-        ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}
-      `}
-    >
-      <input {...getInputProps()} disabled={isUploading} />
-      
-      <div className="flex flex-col items-center space-y-3">
-        {/* Upload Icon */}
-        <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-        </svg>
-        
-        {/* Text */}
-        {isDragActive ? (
-          <p className="text-blue-600 font-medium">Drop your file here...</p>
-        ) : (
-          <>
-            <p className="text-gray-600">
-              Drag & drop your file here, or <span className="text-blue-600">browse</span>
-            </p>
-            <p className="text-sm text-gray-400">
-              Supports: PDF, DOC, DOCX (Max 50MB)
-            </p>
-          </>
-        )}
-      </div>
-    </div>
-  )
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'application/pdf': ['.pdf'] }, maxFiles: 1, maxSize: 50 * 1024 * 1024, disabled: isUploading })
+  return <div {...getRootProps()} className={`group min-h-64 rounded-2xl border border-dashed p-8 grid place-items-center text-center cursor-pointer transition ${isDragActive ? 'border-[#3569e8] bg-[#eef3ff]' : 'border-[#cfd5df] bg-[#fbfcfe] hover:border-[#8197c8] hover:bg-white'} ${isUploading ? 'pointer-events-none opacity-70' : ''}`}>
+    <input {...getInputProps()} />
+    <div className="max-w-sm"><div className="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-[#e9efff] text-[#3569e8]">{isUploading ? <LoaderCircle className="animate-spin"/> : <FileUp/>}</div><h3 className="text-lg font-semibold text-[#172033]">{isUploading ? 'Reading your PDF…' : isDragActive ? 'Drop it here' : 'Choose a PDF to print'}</h3><p className="mt-2 text-sm leading-6 text-[#697386]">Drag and drop, or click to browse. We securely count the pages before showing your price.</p><span className="mt-5 inline-flex rounded-full bg-white px-3 py-1 text-xs font-medium text-[#697386] ring-1 ring-[#e3e7ee]">PDF only · up to 50 MB</span></div>
+  </div>
 }
-
-export default FileUpload

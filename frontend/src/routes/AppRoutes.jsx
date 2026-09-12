@@ -11,6 +11,7 @@ import Success from '../pages/Success'
 import Orders from '../pages/Orders'
 import Handouts from '../pages/Handouts'
 import Login from '../pages/admin/Login'
+import PaymentCallback from '../pages/PaymentCallback'
 
 // Admin Pages
 import AdminDashboard from '../pages/admin/Dashboard'
@@ -43,6 +44,7 @@ function AppRoutes() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/success" element={<Success />} />
+        <Route path="/payment/callback" element={<PaymentCallback />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/handouts" element={<Handouts />} />
       </Route>

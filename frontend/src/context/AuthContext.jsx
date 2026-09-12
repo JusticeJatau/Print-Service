@@ -1,80 +1,36 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 
-const AuthContext = createContext()
+const AuthContext = createContext(null)
+const saved = () => { try { return JSON.parse(localStorage.getItem('auth_user')) } catch { return null } }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(saved)
+  const [loading, setLoading] = useState(Boolean(localStorage.getItem('auth_token')))
 
   useEffect(() => {
-    // Check for saved auth on mount
-    const savedUser = localStorage.getItem('auth_user')
-    const savedToken = localStorage.getItem('auth_token')
-    
-    if (savedUser && savedToken) {
-      setUser(JSON.parse(savedUser))
-      setIsAuthenticated(true)
-    }
-    setLoading(false)
+    if (!localStorage.getItem('auth_token')) return
+    api.get('/auth/me').then(({ data }) => setUser(data.data)).catch(() => {
+      localStorage.removeItem('auth_token'); localStorage.removeItem('auth_user'); setUser(null)
+    }).finally(() => setLoading(false))
   }, [])
 
   const login = async (email, password) => {
     setLoading(true)
-    try{
-      const req = await api.post('/auth/login', {email, password})
-      if(req.status === 401){
-        toast.error('Invalid credentials')
-        reject(new Error('Invalid credentials'))
-        throw new Error('Invalid credentials')
-      }else{
-        // console.log(req)
-        const user = req.data.data
-        setUser(user)
-        setIsAuthenticated(true)
-        localStorage.setItem('auth_user', JSON.stringify(user))
-        localStorage.setItem('auth_token', user.token)
-        toast.success('Login successful!')
-        resolve(user)
-      }
-    }catch(error){
-      console.error('Login failed', error)
-    }
-    setLoading(false)
+    try {
+      const { data } = await api.post('/auth/login', { email, password })
+      localStorage.setItem('auth_token', data.data.token)
+      localStorage.setItem('auth_user', JSON.stringify(data.data))
+      setUser(data.data)
+      toast.success('Welcome back')
+      return true
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Login failed')
+      return false
+    } finally { setLoading(false) }
   }
-
-  const logout = () => {
-    setUser(null)
-    setIsAuthenticated(false)
-    localStorage.removeItem('auth_user')
-    localStorage.removeItem('auth_token')
-    toast.success('Logged out successfully')
-  }
-
-  const isAdmin = () => {
-    return user?.role === 'admin'
-  }
-
-  return (
-    <AuthContext.Provider value={{
-      user,
-      isAuthenticated,
-      loading,
-      login,
-      logout,
-      isAdmin: isAdmin()
-    }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  const logout = () => { localStorage.removeItem('auth_token'); localStorage.removeItem('auth_user'); setUser(null) }
+  return <AuthContext.Provider value={{ user, loading, login, logout, isAuthenticated: Boolean(user), isAdmin: user?.role === 'admin' }}>{children}</AuthContext.Provider>
 }
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
-}
+export const useAuth = () => useContext(AuthContext)

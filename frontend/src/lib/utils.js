@@ -57,18 +57,6 @@ export const truncateText = (text, maxLength = 50) => {
   return text.slice(0, maxLength) + '...'
 }
 
-// Calculate pages from file (mock for now)
-export const calculatePages = async (file) => {
-  // This is a mock - in real app you'd parse the file
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      // Mock page count between 1-100 pages
-      const mockPages = Math.floor(Math.random() * 100) + 1
-      resolve(mockPages)
-    }, 1000)
-  })
-}
-
 // Validate email
 export const isValidEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

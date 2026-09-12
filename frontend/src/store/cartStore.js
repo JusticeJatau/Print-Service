@@ -67,6 +67,7 @@ const useCartStore = create(
       
       // Clear cart
       clearCart: () => {
+        sessionStorage.removeItem('pending_order')
         set({ items: [], totalAmount: 0 })
       },
       
