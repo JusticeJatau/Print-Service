@@ -38,7 +38,7 @@ const verifyPayment = async (reference) => {
   const response = await paystack.get(`/transaction/verify/${encodeURIComponent(reference)}`);
   const payment = response.data?.data;
   if (!response.data?.status || payment?.status !== 'success') throw new Error('Payment has not been confirmed by Paystack.');
-  if (payment.currency !== 'NGN' || Number(payment.amount) !== Math.round(transaction.amount * 100)) {
+  if (payment.reference !== reference || payment.currency !== 'NGN' || Number(payment.amount) !== Math.round(transaction.amount * 100)) {
     throw new Error('The verified payment amount does not match this order.');
   }
   const order = await Order.findById(transaction.orderId).select('+trackingCode');
