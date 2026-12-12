@@ -1,6 +1,6 @@
 import File from '../models/File.js';
 import parsePDFPages from '../services/pdfParser.js';
-import { uploadFile } from '../services/backblazeService.js';
+import { uploadFile, downloadFile } from '../services/backblazeService.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 
 const uploadPrintFile = asyncHandler(async (req, res) => {
@@ -21,9 +21,9 @@ const uploadPrintFile = asyncHandler(async (req, res) => {
   });
 });
 
-const getFileInfo = asyncHandler(async (req, res) => {
+const downloadPrintFile = asyncHandler(async (req, res) => {\n  const file = await File.findById(req.params.id);\n  if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });\n  const buffer = await downloadFile(file.fileId);\n  res.setHeader('Content-Type', 'application/pdf');\n  res.setHeader('Content-Disposition', 'attachment');\n  res.send(Buffer.from(buffer));\n});\n\nconst getFileInfo = asyncHandler(async (req, res) => {
   const file = await File.findById(req.params.id).select('-fileUrl');
   if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });
   res.json({ success: true, data: file });
 });
-export { uploadPrintFile, getFileInfo };
+export { uploadPrintFile, getFileInfo, downloadPrintFile };
