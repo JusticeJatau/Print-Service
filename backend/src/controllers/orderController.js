@@ -60,7 +60,7 @@ const trackOrder = asyncHandler(async (req, res) => {
   if (!orderId || !/^\d{6}$/.test(String(code || ''))) return res.status(400).json({ success: false, message: 'Enter a valid order ID and six-digit code.' });
   const order = await Order.findOne({ orderId: String(orderId).trim(), paymentStatus: 'paid', trackingCode: String(code) }).lean();
   if (!order) return res.status(404).json({ success: false, message: 'Order not found. Check your order ID and private code.' });
-  const items = await OrderItem.find({ orderId: order._id }).select('-fileUrl -fileId').lean();
+  const items = await OrderItem.find({ orderId: order._id }).select('-fileUrl -fileId -fileRecordId').lean();
   delete order.trackingCode;
   res.json({ success: true, data: { ...order, items } });
 });
