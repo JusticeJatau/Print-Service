@@ -1,38 +1,42 @@
-import dotenv from 'dotenv'
-import express from 'express'
-import path from 'path'
-import cors from 'cors'
-import connectDB from './src/config/database.js'
+import dotenv from 'dotenv';
+dotenv.config();
+import express from 'express';
+import helmet from 'helmet';
+import compression from 'compression';
+import connectDB from './src/config/database.js';
+import corsMiddleware from './src/config/cors.js';
+import limiter from './src/config/rateLimit.js';
+import errorHandler from './src/middleware/errorHandler.js';
+import { swaggerDocs } from './src/config/swagger.js';
+import uploadRoutes from './src/routes/uploadRoutes.js';
+import handoutRoutes from './src/routes/handoutRoutes.js';
+import pricingRoutes from './src/routes/pricingRoutes.js';
+import orderRoutes from './src/routes/orderRoutes.js';
+import paymentRoutes from './src/routes/paymentRoutes.js';
+import adminRoutes from './src/routes/adminRoutes.js';
+import authRoutes from './src/routes/authRoutes.js';
 
-import handoutRoutes from './src/routes/handoutRoutes.js'
-import pricingRoutes from './src/routes/pricingRoutes.js'
-import orderRoutes from './src/routes/orderRoutes.js'
-import adminRoutes from './src/routes/adminRoutes.js'
-import authRoutes from './src/routes/authRoutes.js'
-
-import { swaggerDocs } from './src/config/swagger.js'
-
-dotenv.config()
-connectDB()
-
-const app = express()
-app.use(express.json())
-app.use(cors())
-const router = express.Router()
-
-//gives acces to video in the upload folder
-app.use("/uploads", express.static("uploads"));
-// app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-
-app.use('/api/handouts', handoutRoutes)
-app.use('/api/pricing', pricingRoutes);
-app.use('/api/orders', orderRoutes)
-app.use('/api/admin', adminRoutes)
-app.use('/api/auth', authRoutes);
-
-swaggerDocs(app);
-
-const port = process.env.PORT || 5000
-app.listen(port, () => {
-  console.log(`Print-service backend listening on port ${port}`)
-})
+const start = async () => {
+  await connectDB();
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(corsMiddleware);
+  app.use(compression());
+  app.use(express.json({ limit: '1mb' }));
+  app.use('/api', limiter);
+  app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
+  app.use('/api/upload', uploadRoutes);
+  app.use('/api/handouts', handoutRoutes);
+  app.use('/api/pricing', pricingRoutes);
+  app.use('/api/orders', orderRoutes);
+  app.use('/api/payments', paymentRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/auth', authRoutes);
+  swaggerDocs(app);
+  app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found.' }));
+  app.use(errorHandler);
+  const port = process.env.PORT || 5000;
+  app.listen(port, () => console.log(`Campus Print API listening on ${port}`));
+};
+start().catch(error => { console.error('Could not start Campus Print API:', error); process.exit(1); });
