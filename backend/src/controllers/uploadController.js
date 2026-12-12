@@ -21,7 +21,16 @@ const uploadPrintFile = asyncHandler(async (req, res) => {
   });
 });
 
-const downloadPrintFile = asyncHandler(async (req, res) => {\n  const file = await File.findById(req.params.id);\n  if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });\n  const buffer = await downloadFile(file.fileId);\n  res.setHeader('Content-Type', 'application/pdf');\n  res.setHeader('Content-Disposition', 'attachment');\n  res.send(Buffer.from(buffer));\n});\n\nconst getFileInfo = asyncHandler(async (req, res) => {
+const downloadPrintFile = asyncHandler(async (req, res) => {
+  const file = await File.findById(req.params.id);
+  if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });
+  const buffer = await downloadFile(file.fileId);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'attachment');
+  res.send(Buffer.from(buffer));
+});
+
+const getFileInfo = asyncHandler(async (req, res) => {
   const file = await File.findById(req.params.id).select('-fileUrl');
   if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });
   res.json({ success: true, data: file });
