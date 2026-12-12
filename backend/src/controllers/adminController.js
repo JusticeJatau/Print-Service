@@ -106,10 +106,8 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   order.status = status;
   await order.save();
   
-  res.json({
-    success: true,
-    data: order,
-  });
+  const items = await OrderItem.find({ orderId: order._id });
+  res.json({ success: true, data: { ...order.toObject(), items } });
 });
 
 // @desc    Get all users (Admin)
