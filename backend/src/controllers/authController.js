@@ -17,7 +17,8 @@ const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   console.log("Credentials: ", req.body)
 
-  if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required.' });\n  const user = await User.findOne({ email: String(email).toLowerCase().trim() });
+  if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required.' });
+  const user = await User.findOne({ email: String(email).toLowerCase().trim() });
   
   if (!user || !(await user.comparePassword(password))) {
     return res.status(401).json({
@@ -49,9 +50,11 @@ const login = asyncHandler(async (req, res) => {
 // @route   POST /api/auth/register
 // @access  Public
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password, phone } = req.body;\n  if (!name?.trim() || !email || typeof password !== 'string' || password.length < 8) return res.status(400).json({ success: false, message: 'Name, valid email and a password of at least 8 characters are required.' });
+  const { name, email, password, phone } = req.body;
+  if (!name?.trim() || !email || typeof password !== 'string' || password.length < 8) return res.status(400).json({ success: false, message: 'Name, valid email and a password of at least 8 characters are required.' });
 
-  const normalizedEmail = String(email).toLowerCase().trim();\n  const userExists = await User.findOne({ email: normalizedEmail });
+  const normalizedEmail = String(email).toLowerCase().trim();
+  const userExists = await User.findOne({ email: normalizedEmail });
   if (userExists) {
     res.status(400);
     throw new Error('User already exists');
