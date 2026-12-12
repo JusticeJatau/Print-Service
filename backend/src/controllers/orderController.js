@@ -26,7 +26,8 @@ const createOrder = asyncHandler(async (req, res) => {
     }
     if (item.handoutId) {
       const handout = await Handout.findOne({ _id: item.handoutId, isActive: true });
-      if (!handout) return res.status(400).json({ success: false, message: 'A selected handout is unavailable.' });\n      if (!handout.fileRecordId) return res.status(409).json({ success: false, message: 'This handout needs to be re-uploaded by the administrator before it can be ordered.' });
+      if (!handout) return res.status(400).json({ success: false, message: 'A selected handout is unavailable.' });
+      if (!handout.fileRecordId) return res.status(409).json({ success: false, message: 'This handout needs to be re-uploaded by the administrator before it can be ordered.' });
       const totalPrice = Math.round(handout.price * copies);
       prepared.push({ fileName: handout.title, fileUrl: '', fileId: handout.fileId, fileRecordId: handout.fileRecordId, pages: handout.pageCount, copies, printType: 'blackAndWhite', isDoubleSided: true, pricePerCopy: handout.price, totalPrice });
       continue;
