@@ -15,7 +15,6 @@ const generateToken = (id) => {
 // @access  Public
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  console.log("Credentials: ", req.body)
 
   if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required.' });
   const user = await User.findOne({ email: String(email).toLowerCase().trim() });
