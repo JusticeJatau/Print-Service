@@ -27,7 +27,12 @@ const uploadFile = async (buffer, originalName, folder = 'prints') => {
   });
   return { fileId: data.fileId, fileName: data.fileName, fileUrl: '' };
 };
-const downloadFile = async (fileId) => {\n  await authorize();\n  const response = await client.downloadFileById({ fileId, responseType: 'arraybuffer' });\n  return response.data;\n};\nconst deleteFile = async (fileId, fileName) => {
+const downloadFile = async (fileId) => {
+  await authorize();
+  const response = await client.downloadFileById({ fileId, responseType: 'arraybuffer' });
+  return response.data;
+};
+const deleteFile = async (fileId, fileName) => {
   await authorize();
   if (!fileId || !fileName) return;
   await client.deleteFileVersion({ fileId, fileName });
