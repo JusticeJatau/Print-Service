@@ -1,9 +1,11 @@
-const cors = require('cors');
-
+import cors from 'cors';
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(value => value.trim());
 const corsOptions = {
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
   credentials: true,
-  optionsSuccessStatus: 200,
+  optionsSuccessStatus: 204,
 };
-
-module.exports = cors(corsOptions);
+export default cors(corsOptions);
