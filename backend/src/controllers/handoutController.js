@@ -7,7 +7,7 @@ const getHandouts = asyncHandler(async (req, res) => {
   const query = { isActive: true };
   if (course) query.course = course;
   if (search) query.$or = [{ title: { $regex: search, $options: 'i' } }, { course: { $regex: search, $options: 'i' } }];
-  const handouts = await Handout.find(query).sort({ createdAt: -1 }).select('-fileUrl -fileId');
+  const handouts = await Handout.find(query).sort({ createdAt: -1 }).select('-fileUrl -fileId -fileRecordId');
   res.json({ success: true, data: handouts });
 });
 const getHandout = asyncHandler(async (req, res) => {
