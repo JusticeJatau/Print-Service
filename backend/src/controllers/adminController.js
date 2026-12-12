@@ -93,7 +93,8 @@ const getOrderDetails = asyncHandler(async (req, res) => {
 // @route   PUT /api/admin/orders/:id/status
 // @access  Private/Admin
 const updateOrderStatus = asyncHandler(async (req, res) => {
-  const { status } = req.body;\n  if (!['pending', 'printing', 'ready', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ success: false, message: 'Invalid order status.' });
+  const { status } = req.body;
+  if (!['pending', 'printing', 'ready', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ success: false, message: 'Invalid order status.' });
   
   const order = await Order.findOne({ orderId: req.params.id });
   
