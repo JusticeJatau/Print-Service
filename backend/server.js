@@ -14,10 +14,12 @@ import pricingRoutes from './src/routes/pricingRoutes.js';
 import orderRoutes from './src/routes/orderRoutes.js';
 import paymentRoutes from './src/routes/paymentRoutes.js';
 import adminRoutes from './src/routes/adminRoutes.js';
-import authRoutes from './src/routes/authRoutes.js';\nimport { startCleanupJob } from './src/services/cleanupService.js';
+import authRoutes from './src/routes/authRoutes.js';
+import { startCleanupJob } from './src/services/cleanupService.js';
 
 const start = async () => {
-  await connectDB();\n  startCleanupJob();
+  await connectDB();
+  startCleanupJob();
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
