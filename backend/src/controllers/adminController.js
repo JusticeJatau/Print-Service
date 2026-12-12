@@ -7,12 +7,12 @@ import asyncHandler from '../middleware/asyncHandler.js';
 // @route   GET /api/admin/stats
 // @access  Private/Admin
 const getStats = asyncHandler(async (req, res) => {
-  const totalOrders = await Order.countDocuments();
-  const pendingOrders = await Order.countDocuments({ status: 'pending' });
-  const printingOrders = await Order.countDocuments({ status: 'printing' });
-  const readyOrders = await Order.countDocuments({ status: 'ready' });
+  const totalOrders = await Order.countDocuments({ paymentStatus: 'paid' });
+  const pendingOrders = await Order.countDocuments({ status: 'pending', paymentStatus: 'paid' });
+  const printingOrders = await Order.countDocuments({ status: 'printing', paymentStatus: 'paid' });
+  const readyOrders = await Order.countDocuments({ status: 'ready', paymentStatus: 'paid' });
   
-  const orders = await Order.find();
+  const orders = await Order.find({ paymentStatus: 'paid' });
   const totalRevenue = orders.reduce((sum, order) => sum + order.totalAmount, 0);
   
   res.json({
@@ -33,7 +33,7 @@ const getStats = asyncHandler(async (req, res) => {
 const getAllOrders = asyncHandler(async (req, res) => {
   const { status, page = 1, limit = 20 } = req.query;
   
-  let query = {};
+  let query = { paymentStatus: 'paid' };
   if (status && status !== 'all') {
     query.status = status;
   }
@@ -93,7 +93,7 @@ const getOrderDetails = asyncHandler(async (req, res) => {
 // @route   PUT /api/admin/orders/:id/status
 // @access  Private/Admin
 const updateOrderStatus = asyncHandler(async (req, res) => {
-  const { status } = req.body;
+  const { status } = req.body;\n  if (!['pending', 'printing', 'ready', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ success: false, message: 'Invalid order status.' });
   
   const order = await Order.findOne({ orderId: req.params.id });
   
