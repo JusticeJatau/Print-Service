@@ -8,7 +8,7 @@ const HandoutSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   fileUrl: { type: String, default: '' },
   fileId: { type: String, required: true },
-  fileRecordId: { type: mongoose.Schema.Types.ObjectId, ref: 'File', required: true },
+  fileRecordId: { type: mongoose.Schema.Types.ObjectId, ref: 'File', default: null },
   fileName: { type: String, required: true },
   isActive: { type: Boolean, default: true },
   downloads: { type: Number, default: 0 },
