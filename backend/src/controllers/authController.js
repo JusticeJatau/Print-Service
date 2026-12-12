@@ -19,7 +19,7 @@ const login = asyncHandler(async (req, res) => {
   if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required.' });
   const user = await User.findOne({ email: String(email).toLowerCase().trim() });
   
-  if (!user || !(await user.comparePassword(password))) {
+  if (!user || !user.isActive || !(await user.comparePassword(password))) {
     return res.status(401).json({
       status: 401,
       success: false,
@@ -63,7 +63,7 @@ const register = asyncHandler(async (req, res) => {
 
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password: hashedpassword,
     phone,
     role: 'student',
