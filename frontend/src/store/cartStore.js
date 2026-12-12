@@ -1,86 +1,30 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
-const useCartStore = create(
-  persist(
-    (set, get) => ({
-      // State
-      items: [],
-      totalAmount: 0,
-      
-      // Add item to cart
-      addItem: (item) => {
-        const currentItems = get().items
-        const existingItemIndex = currentItems.findIndex(
-          (cartItem) => 
-            cartItem.fileName === item.fileName && 
-            cartItem.printType === item.printType &&
-            cartItem.copies === item.copies
-        )
-        
-        let newItems
-        if (existingItemIndex !== -1) {
-          // Update existing item
-          newItems = [...currentItems]
-          newItems[existingItemIndex] = {
-            ...newItems[existingItemIndex],
-            copies: newItems[existingItemIndex].copies + item.copies,
-            totalPrice: (newItems[existingItemIndex].copies + item.copies) * newItems[existingItemIndex].pricePerCopy
-          }
-        } else {
-          // Add new item
-          newItems = [...currentItems, { ...item, id: Date.now() }]
-        }
-        
-        set({ items: newItems })
-        get().calculateTotal()
-      },
-      
-      // Remove item from cart
-      removeItem: (itemId) => {
-        const newItems = get().items.filter(item => item.id !== itemId)
-        set({ items: newItems })
-        get().calculateTotal()
-      },
-      
-      // Update item quantity
-      updateItemQuantity: (itemId, newQuantity) => {
-        const newItems = get().items.map(item => {
-          if (item.id === itemId) {
-            return {
-              ...item,
-              copies: newQuantity,
-              totalPrice: item.pricePerCopy * newQuantity
-            }
-          }
-          return item
-        })
-        set({ items: newItems })
-        get().calculateTotal()
-      },
-      
-      // Calculate total amount
-      calculateTotal: () => {
-        const total = get().items.reduce((sum, item) => sum + item.totalPrice, 0)
-        set({ totalAmount: total })
-      },
-      
-      // Clear cart
-      clearCart: () => {
-        sessionStorage.removeItem('pending_order')
-        set({ items: [], totalAmount: 0 })
-      },
-      
-      // Get cart item count
-      getItemCount: () => {
-        return get().items.reduce((count, item) => count + item.copies, 0)
-      }
-    }),
-    {
-      name: 'print-cart', // localStorage key
-      getStorage: () => localStorage
-    }
-  )
-)
+const useCartStore = create(persist((set, get) => ({
+  items: [],
+  totalAmount: 0,
+  addItem: (item) => {
+    const newItems = [...get().items, { ...item, id: crypto.randomUUID() }];
+    set({ items: newItems, totalAmount: newItems.reduce((sum, current) => sum + Number(current.totalPrice || 0), 0) });
+  },
+  removeItem: (itemId) => {
+    const items = get().items.filter(item => item.id !== itemId);
+    set({ items, totalAmount: items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0) });
+  },
+  updateItemQuantity: (itemId, quantity) => {
+    const safeQuantity = Math.max(1, Math.min(100, Math.floor(Number(quantity) || 1)));
+    const items = get().items.map(item => item.id === itemId
+      ? { ...item, copies: safeQuantity, totalPrice: Math.round(Number(item.pricePerCopy || 0) * safeQuantity) }
+      : item);
+    set({ items, totalAmount: items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0) });
+  },
+  calculateTotal: () => set({ totalAmount: get().items.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0) }),
+  clearCart: () => {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('pending_order');
+    set({ items: [], totalAmount: 0 });
+  },
+  getItemCount: () => get().items.reduce((count, item) => count + item.copies, 0),
+}), { name: 'print-cart', storage: createJSONStorage(() => localStorage) }));
 
-export default useCartStore
+export default useCartStore;

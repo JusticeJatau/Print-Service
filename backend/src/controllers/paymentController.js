@@ -1,103 +1,40 @@
-const paymentService = require('../services/paymentService');
-const orderService = require('../services/orderService');
-const asyncHandler = require('../middleware/asyncHandler');
+import crypto from 'crypto';
+import * as paymentService from '../services/paymentService.js';
+import asyncHandler from '../middleware/asyncHandler.js';
 
-// @desc    Initialize payment
-// @route   POST /api/payments/initialize
-// @access  Public
 const initPayment = asyncHandler(async (req, res) => {
-  const { email, amount, orderId, customerName, customerPhone } = req.body;
-  
-  const reference = paymentService.generateReference();
-  
-  const result = await paymentService.initializePayment({
-    email,
-    amount,
-    orderId,
-    customerName,
-    customerPhone,
-    reference,
-  });
-  
-  if (result.success) {
-    res.json({
-      success: true,
-      data: {
-        authorization_url: result.authorization_url,
-        reference: result.reference,
-      },
-    });
-  } else {
-    res.status(400);
-    throw new Error(result.message);
-  }
+  const { orderId } = req.body;
+  if (!orderId) return res.status(400).json({ success: false, message: 'Order ID is required.' });
+  const result = await paymentService.initializePayment({ orderId });
+  res.json({ success: true, data: result });
 });
-
-// @desc    Verify payment
-// @route   GET /api/payments/verify/:reference
-// @access  Public
 const verifyPaymentStatus = asyncHandler(async (req, res) => {
-  const { reference } = req.params;
-  
-  const result = await paymentService.verifyPayment(reference);
-  
-  if (result.success) {
-    res.json({
-      success: true,
-      data: {
-        status: result.status,
-        amount: result.amount,
-        reference: result.reference,
-        paidAt: result.paidAt,
-      },
-    });
-  } else {
-    res.status(400);
-    throw new Error(result.message);
+  const result = await paymentService.verifyPayment(req.params.reference);
+  res.json({ success: true, data: result });
+});
+const handleWebhook = asyncHandler(async (req, res) => {
+  const signature = req.headers['x-paystack-signature'];
+  const secret = process.env.PAYSTACK_SECRET_KEY;
+  if (!secret || !signature || !req.rawBody) return res.status(401).json({ success: false, message: 'Invalid webhook signature.' });
+  const expected = crypto.createHmac('sha512', secret).update(req.rawBody).digest('hex');
+  const receivedBuffer = Buffer.from(String(signature));
+  const expectedBuffer = Buffer.from(expected);
+  if (receivedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(receivedBuffer, expectedBuffer)) {
+    return res.status(401).json({ success: false, message: 'Invalid webhook signature.' });
   }
+  if (req.body?.event === 'charge.success' && req.body?.data?.reference) {
+    await paymentService.verifyPayment(req.body.data.reference);
+  }
+  res.status(200).json({ received: true });
 });
 
-// @desc    Get transaction status
-// @route   GET /api/payments/transaction/:reference
-// @access  Private/Admin
 const getTransactionStatus = asyncHandler(async (req, res) => {
-  const { reference } = req.params;
-  
-  const result = await paymentService.getTransactionStatus(reference);
-  
-  if (result.success) {
-    res.json({
-      success: true,
-      data: result,
-    });
-  } else {
-    res.status(404);
-    throw new Error(result.message);
-  }
+  const result = await paymentService.getTransactionStatus(req.params.reference);
+  if (!result.success) return res.status(404).json(result);
+  res.json({ success: true, data: result });
 });
-
-// @desc    List all transactions
-// @route   GET /api/payments/transactions
-// @access  Private/Admin
 const listTransactions = asyncHandler(async (req, res) => {
-  const { orderId } = req.query;
-  
-  const result = await paymentService.listTransactions(orderId);
-  
-  if (result.success) {
-    res.json({
-      success: true,
-      data: result.data,
-    });
-  } else {
-    res.status(400);
-    throw new Error(result.message);
-  }
+  const result = await paymentService.listTransactions(req.query.orderId);
+  res.json({ success: true, data: result.data });
 });
-
-module.exports = {
-  initPayment,
-  verifyPaymentStatus,
-  getTransactionStatus,
-  listTransactions,
-};
+export { initPayment, verifyPaymentStatus, handleWebhook, getTransactionStatus, listTransactions };

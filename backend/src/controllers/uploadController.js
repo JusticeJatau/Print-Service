@@ -1,70 +1,38 @@
-const File = require('../models/File');
-const parsePDFPages = require('../services/pdfParser');
-const parseWordPages = require('../services/wordParser');
-const { uploadFile } = require('../services/backblazeService');
-const asyncHandler = require('../middleware/asyncHandler');
+import File from '../models/File.js';
+import parsePDFPages from '../services/pdfParser.js';
+import { uploadFile, downloadFile } from '../services/backblazeService.js';
+import asyncHandler from '../middleware/asyncHandler.js';
 
-// @desc    Upload file for printing
-// @route   POST /api/upload
-// @access  Public
 const uploadPrintFile = asyncHandler(async (req, res) => {
-  if (!req.file) {
-    res.status(400);
-    throw new Error('No file uploaded');
+  if (!req.file) return res.status(400).json({ success: false, message: 'Choose a PDF file to upload.' });
+  if (req.file.mimetype !== 'application/pdf' || !req.file.originalname.toLowerCase().endsWith('.pdf')) {
+    return res.status(415).json({ success: false, message: 'Only PDF documents are supported.' });
   }
-  
-  // Count pages based on file type
-  let pageCount = 0;
-  
-  if (req.file.mimetype === 'application/pdf') {
-    pageCount = await parsePDFPages(req.file.buffer);
-  } else {
-    pageCount = await parseWordPages(req.file.buffer);
-  }
-  
-  // Upload to Backblaze
-  const uploadResult = await uploadFile(
-    req.file.buffer,
-    req.file.originalname,
-    'prints'
-  );
-  
-  // Save file record
+  const pageCount = await parsePDFPages(req.file.buffer);
+  const stored = await uploadFile(req.file.buffer, req.file.originalname, 'prints');
   const file = await File.create({
-    originalName: req.file.originalname,
-    fileName: uploadResult.fileName,
-    fileId: uploadResult.fileId,
-    fileUrl: uploadResult.fileUrl,
-    fileSize: req.file.size,
-    mimeType: req.file.mimetype,
-    pageCount: pageCount,
-    folder: 'prints',
+    originalName: req.file.originalname, fileName: stored.fileName, fileId: stored.fileId,
+    fileUrl: '', storageProvider: 'backblaze', fileSize: req.file.size,
+    mimeType: req.file.mimetype, pageCount, folder: 'prints', purpose: 'print',
   });
-  
-  res.json({
+  res.status(201).json({
     success: true,
-    data: {
-      fileId: file._id,
-      fileName: file.originalName,
-      fileUrl: file.fileUrl,
-      pageCount: file.pageCount,
-      fileSize: file.fileSize,
-    },
+    data: { id: file._id, fileId: file._id, fileName: file.originalName, pages: file.pageCount, pageCount: file.pageCount, fileSize: file.fileSize },
   });
 });
 
-// @desc    Get file info
-// @route   GET /api/upload/:id
-// @access  Private/Admin
-const getFileInfo = asyncHandler(async (req, res) => {
+const downloadPrintFile = asyncHandler(async (req, res) => {
   const file = await File.findById(req.params.id);
-  
-  if (!file) {
-    res.status(404);
-    throw new Error('File not found');
-  }
-  
+  if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });
+  const buffer = await downloadFile(file.fileId);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'attachment');
+  res.send(Buffer.from(buffer));
+});
+
+const getFileInfo = asyncHandler(async (req, res) => {
+  const file = await File.findById(req.params.id).select('-fileUrl');
+  if (!file || file.isDeleted) return res.status(404).json({ success: false, message: 'File not found.' });
   res.json({ success: true, data: file });
 });
-
-module.exports = { uploadPrintFile, getFileInfo };
+export { uploadPrintFile, getFileInfo, downloadPrintFile };

@@ -1,31 +1,12 @@
 const errorHandler = (err, req, res, next) => {
-  let error = { ...err };
-  error.message = err.message;
-
-  console.error('Error:', err);
-
-  // Mongoose bad ObjectId
-  if (err.name === 'CastError') {
-    error.message = 'Resource not found';
-    error.statusCode = 404;
-  }
-
-  // Mongoose duplicate key
-  if (err.code === 11000) {
-    error.message = 'Duplicate field value entered';
-    error.statusCode = 400;
-  }
-
-  // Mongoose validation error
-  if (err.name === 'ValidationError') {
-    error.message = Object.values(err.errors).map(val => val.message).join(', ');
-    error.statusCode = 400;
-  }
-
-  res.status(error.statusCode || 500).json({
-    success: false,
-    message: error.message || 'Server Error',
-  });
+  console.error('API error:', err);
+  let status = err.statusCode || err.status || 500;
+  let message = err.message || 'Server error';
+  if (err.name === 'CastError') { status = 404; message = 'Resource not found'; }
+  if (err.code === 11000) { status = 409; message = 'A record with this value already exists'; }
+  if (err.name === 'ValidationError') { status = 400; message = Object.values(err.errors).map(item => item.message).join(', '); }
+  if (err.name === 'MulterError' && err.code === 'LIMIT_FILE_SIZE') { status = 413; message = 'File exceeds the 50MB limit'; }
+  if (err.message?.includes('Only PDF files')) { status = 415; message = err.message; }
+  res.status(status).json({ success: false, message: status >= 500 && process.env.NODE_ENV === 'production' ? 'An unexpected server error occurred.' : message });
 };
-
-module.exports = errorHandler;
+export default errorHandler;

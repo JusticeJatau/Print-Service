@@ -15,11 +15,11 @@ const generateToken = (id) => {
 // @access  Public
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  console.log("Credentials: ", req.body)
 
-  const user = await User.findOne({ email });
+  if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required.' });
+  const user = await User.findOne({ email: String(email).toLowerCase().trim() });
   
-  if (!user || !(await user.comparePassword(password))) {
+  if (!user || !user.isActive || !(await user.comparePassword(password))) {
     return res.status(401).json({
       status: 401,
       success: false,
@@ -50,8 +50,10 @@ const login = asyncHandler(async (req, res) => {
 // @access  Public
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, phone } = req.body;
+  if (!name?.trim() || !email || typeof password !== 'string' || password.length < 8) return res.status(400).json({ success: false, message: 'Name, valid email and a password of at least 8 characters are required.' });
 
-  const userExists = await User.findOne({ email });
+  const normalizedEmail = String(email).toLowerCase().trim();
+  const userExists = await User.findOne({ email: normalizedEmail });
   if (userExists) {
     res.status(400);
     throw new Error('User already exists');
@@ -61,7 +63,7 @@ const register = asyncHandler(async (req, res) => {
 
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password: hashedpassword,
     phone,
     role: 'student',
