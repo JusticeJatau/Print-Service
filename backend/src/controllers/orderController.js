@@ -28,14 +28,14 @@ const createOrder = asyncHandler(async (req, res) => {
       const handout = await Handout.findOne({ _id: item.handoutId, isActive: true });
       if (!handout) return res.status(400).json({ success: false, message: 'A selected handout is unavailable.' });
       const totalPrice = Math.round(handout.price * copies);
-      prepared.push({ fileName: handout.title, fileUrl: '', fileId: handout.fileId, pages: handout.pageCount, copies, printType: 'blackAndWhite', isDoubleSided: true, pricePerCopy: handout.price, totalPrice });
+      prepared.push({ fileName: handout.title, fileUrl: '', fileId: handout.fileId, fileRecordId: handout.fileRecordId, pages: handout.pageCount, copies, printType: 'blackAndWhite', isDoubleSided: true, pricePerCopy: handout.price, totalPrice });
       continue;
     }
     const file = await File.findOne({ _id: item.fileId, isDeleted: false, purpose: 'print', expiresAt: { $gt: new Date() } });
     if (!file) return res.status(400).json({ success: false, message: 'A print file is missing or expired. Upload it again.' });
     const printType = item.printType === 'color' ? 'color' : 'blackAndWhite';
     const totalPrice = calculatePrintPrice(file.pageCount, copies, printType, Boolean(item.isDoubleSided), pricing);
-    prepared.push({ fileName: file.originalName, fileUrl: '', fileId: file._id.toString(), pages: file.pageCount, copies, printType, isDoubleSided: Boolean(item.isDoubleSided), pricePerCopy: totalPrice / copies, totalPrice });
+    prepared.push({ fileName: file.originalName, fileUrl: '', fileId: file._id.toString(), fileRecordId: file._id, pages: file.pageCount, copies, printType, isDoubleSided: Boolean(item.isDoubleSided), pricePerCopy: totalPrice / copies, totalPrice });
     fileIds.push(file._id);
   }
   const totalAmount = prepared.reduce((sum, item) => sum + item.totalPrice, 0);
