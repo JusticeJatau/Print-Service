@@ -24,7 +24,7 @@ const createHandout = asyncHandler(async (req, res) => {
   if (!file) return res.status(400).json({ success: false, message: 'Uploaded PDF could not be found.' });
   const handout = await Handout.create({
     title: title.trim(), course: course.trim(), description, pageCount: file.pageCount, price: Number(price),
-    fileUrl: '', fileId: file.fileId, fileName: file.fileName,
+    fileUrl: '', fileId: file.fileId, fileRecordId: file._id, fileName: file.fileName,
   });
   file.folder = 'handouts'; file.purpose = 'handout'; file.expiresAt = null; await file.save();
   res.status(201).json({ success: true, data: handout });
