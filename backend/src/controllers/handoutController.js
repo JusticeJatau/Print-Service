@@ -11,7 +11,7 @@ const getHandouts = asyncHandler(async (req, res) => {
   res.json({ success: true, data: handouts });
 });
 const getHandout = asyncHandler(async (req, res) => {
-  const handout = await Handout.findOne({ _id: req.params.id, isActive: true }).select('-fileUrl -fileId');
+  const handout = await Handout.findOne({ _id: req.params.id, isActive: true }).select('-fileUrl -fileId -fileRecordId');
   if (!handout) return res.status(404).json({ success: false, message: 'Handout not found.' });
   res.json({ success: true, data: handout });
 });
